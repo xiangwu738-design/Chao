@@ -7,8 +7,15 @@ static var remote_roots: Array = [MIRROR]
 ## Card art is not bundled since 0.19.0, so a library page can ask for hundreds of files at once.
 const MAX_DOWNLOADS := 6
 static var _active_downloads := 0
-## A source that cannot be reached is skipped for a while instead of costing every file a timeout.
+## A source that refuses connections (cannot connect, resolve or shake hands) is skipped for a short while instead of
+## costing every file the same failure. A slow source is not skipped: on a slow line every download is slow, and
+## skipping it left a whole library or battle without pictures.
 static var _skip_until: Dictionary = {}
+static var unreachable_ms := 30000
+## A download is abandoned when no new byte arrives for this long, not after a fixed total time: at 8 KB/s a 300 KB
+## picture takes most of a minute and is still worth waiting for. MAX_DOWNLOAD_MS caps one file all the same.
+static var stall_ms := 20000
+const MAX_DOWNLOAD_MS := 300000
 
 ## The card catalog comes from the server as well (it copies GitHub, which stays the source of truth).
 static func catalog_roots() -> Array:
@@ -53,20 +60,40 @@ static func _download(path: String, limit: int, tree: SceneTree) -> PackedByteAr
 	for root in remote_roots:
 		if int(_skip_until.get(root, 0)) > Time.get_ticks_msec(): continue
 		var http := HTTPRequest.new()
-		http.timeout = 30
+		http.timeout = MAX_DOWNLOAD_MS / 1000.0
 		http.max_redirects = 0
 		http.body_size_limit = limit
 		tree.root.add_child(http)
 		var bytes := PackedByteArray()
 		if http.request(str(root)+path) == OK:
 			var tracked := DownloadTracker.track(http, "卡牌音效" if path.begins_with("data/sounds/") else ("卡牌特效" if path.begins_with("data/effects/") else "卡图"))
-			var response: Array = await http.request_completed
+			var response: Array = await _await_progress(http, tree)
 			DownloadTracker.finish(tracked)
 			if response[0] == HTTPRequest.RESULT_SUCCESS and response[1] == 200: bytes = response[3]
-			elif response[0] in [HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CANT_RESOLVE, HTTPRequest.RESULT_CONNECTION_ERROR, HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR, HTTPRequest.RESULT_TIMEOUT]: _skip_until[root] = Time.get_ticks_msec() + 300000
+			elif response[0] in [HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CANT_RESOLVE, HTTPRequest.RESULT_CONNECTION_ERROR, HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR]: _skip_until[root] = Time.get_ticks_msec() + unreachable_ms
 		http.queue_free()
 		if not bytes.is_empty(): return bytes
 	return PackedByteArray()
+
+## Waits for the request like request_completed would, but cancels it once stall_ms pass without a new byte. A request
+## that never got past resolving or connecting reports RESULT_CANT_CONNECT (the source counts as unreachable); one that
+## stalled after connecting reports RESULT_TIMEOUT (a slow line, the source stays in use).
+static func _await_progress(http: HTTPRequest, tree: SceneTree) -> Array:
+	var outcome: Array = []
+	http.request_completed.connect(func(result, code, headers, body): outcome.assign([result, code, headers, body]), CONNECT_ONE_SHOT)
+	var seen := -1
+	var moved_at := Time.get_ticks_msec()
+	while outcome.is_empty():
+		await tree.process_frame
+		if not is_instance_valid(http): return [HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray()]
+		var received := http.get_downloaded_bytes()
+		if received != seen: seen = received; moved_at = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - moved_at > stall_ms and outcome.is_empty():
+			var stage := http.get_http_client_status()
+			http.cancel_request()
+			var never_connected := stage in [HTTPClient.STATUS_DISCONNECTED, HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_CANT_RESOLVE, HTTPClient.STATUS_CANT_CONNECT]
+			return [HTTPRequest.RESULT_CANT_CONNECT if never_connected else HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray()]
+	return outcome
 
 static func load_art(id: String, tree: SceneTree) -> Texture2D:
 	if not valid_id(id): return null
@@ -102,6 +129,8 @@ static func load_art(id: String, tree: SceneTree) -> Texture2D:
 ## Worker-thread half of load_art: the picture, verified against its id and scaled to at most 512 px, or null.
 static func _decode(job: Dictionary) -> void:
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(job.path) if not str(job.path).is_empty() else job.bytes
+	# A failed download arrives empty; hashing nothing only logs an engine error per picture.
+	if bytes.size() < 33: return
 	var digest := HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
 	digest.update(bytes)

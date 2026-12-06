@@ -51,6 +51,10 @@ var _print_font: FontVariation
 var _order_name_font: FontVariation
 var _loaded_art_id := ""
 var _loaded_icon_id := ""
+## A picture that failed to load (usually a download on a slow or broken line) is asked for again after these delays,
+## so a card does not stay blank for the rest of the match.
+static var art_retry_seconds: Array = [35.0, 90.0, 240.0]
+var _art_attempts := 0
 var _rules_layout_cache := {}
 static var _shared_rules_layouts: Dictionary = {}
 const RULES_LAYOUT_CACHE_LIMIT := 128
@@ -145,11 +149,23 @@ func refresh_art() -> void:
 	if display_art != _loaded_art_id:
 		var requested := display_art
 		_loaded_art_id = requested
+		_art_attempts = 0
 		artwork = null
 		if CardArtCache.valid_id(requested):
 			var texture := await CardArtCache.load_art(requested,get_tree())
 			if requested == _loaded_art_id: artwork = texture
+			if texture == null: _retry_art(requested)
 		queue_redraw()
+
+func _retry_art(requested: String) -> void:
+	while is_inside_tree() and requested == _loaded_art_id and artwork == null and _art_attempts < art_retry_seconds.size():
+		await get_tree().create_timer(float(art_retry_seconds[_art_attempts])).timeout
+		_art_attempts += 1
+		if not is_inside_tree() or requested != _loaded_art_id or artwork != null: return
+		var texture := await CardArtCache.load_art(requested,get_tree())
+		if requested == _loaded_art_id and texture != null:
+			artwork = texture
+			queue_redraw()
 
 ## Library and deck cards show the same glossary as the battle inspector when the pointer rests on them.
 func _make_custom_tooltip(_for_text: String) -> Object:
