@@ -97,7 +97,7 @@ flowchart TD
 
 ### PR 自动校验
 
-工作流 `.github/workflows/validate-submission.yml` 在 PR 改动 `submissions/inbox/` 时运行，检查：
+PR 改动 `submissions/inbox/` 时，`submission-opened.yml` 触发 `.github/workflows/validate-submission.yml`（另外每 15 分钟补查一次还没有结果的 PR），检查：
 
 - 只改动了允许的路径，文件名符合规则。
 - 卡牌能按游戏规则编译，内容哈希一致。
@@ -106,7 +106,7 @@ flowchart TD
 
 失败时自动创建 `[报错] 卡牌提交 #<PR> 校验失败` Issue。玩家修改后重新校验，通过后 Issue 自动关闭。
 
-**安全边界：** 工作流需要创建 Issue 的权限，因此使用 `pull_request_target`，只运行主分支上的代码。PR 里的文件只作为数据下载，不会被执行。
+**安全边界：** GitHub 从 2026 年 12 月起默认禁止公开仓库使用 `pull_request_target`。PR 触发的工作流没有任何权限，只负责唤醒校验；校验由 `workflow_run` 启动，需要创建 Issue 的权限，只运行主分支上的代码。PR 里的文件只作为数据下载，不会被执行。
 
 ### 报错入口
 

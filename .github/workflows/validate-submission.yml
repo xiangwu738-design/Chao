@@ -1,13 +1,21 @@
 name: 校验卡牌提交
+# Checks every open submission whose latest commit has no result yet. Runs the default branch's code only; submitted
+# files are downloaded as data and never checked out or executed. The schedule covers pull requests whose own run is
+# still waiting for approval (first-time contributors) or never started.
 on:
-  # pull_request_target grants the write token forks need for Issues. It runs the base branch's
-  # code only; submitted files are downloaded as data and never checked out or executed.
-  pull_request_target:
-    paths: ["submissions/inbox/**"]
+  workflow_run:
+    workflows: ["收到卡牌提交"]
+    types: [completed]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
 permissions:
   contents: read
   issues: write
   pull-requests: write
+concurrency:
+  group: validate-submission
+  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-latest

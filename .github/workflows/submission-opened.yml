@@ -1,0 +1,12 @@
+name: 收到卡牌提交
+# GitHub blocks pull_request_target on public repositories by default since December 2026 (#199). This run has no
+# permissions and no steps worth attacking; it only wakes "校验卡牌提交", which runs the default branch's code.
+on:
+  pull_request:
+    paths: ["submissions/inbox/**"]
+permissions: {}
+jobs:
+  opened:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "等待「校验卡牌提交」检查这个 PR。"

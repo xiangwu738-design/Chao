@@ -13,9 +13,13 @@ const fence = text => '```text\n' + String(text).replaceAll('```', "'''") + '\n`
 // The plugin reads this comment, so it must stay on one line and be written only by this workflow.
 const marker = (sha, status) => `<!-- chao-validation sha:${sha} status:${status} -->`;
 
-async function publishResult({github, owner, repo, number, sha, status, text}) {
+async function resultComment({github, owner, repo, number}) {
   const comments = await github.paginate(github.rest.issues.listComments, {owner, repo, issue_number: number, per_page: 100});
-  const existing = comments.find(comment => comment.user?.login === 'github-actions[bot]' && comment.body.startsWith('<!-- chao-validation'));
+  return comments.find(comment => comment.user?.login === 'github-actions[bot]' && comment.body.startsWith('<!-- chao-validation'));
+}
+
+async function publishResult({github, owner, repo, number, sha, status, text}) {
+  const existing = await resultComment({github, owner, repo, number});
   const body = `${marker(sha, status)}\n${text}`;
   if (existing) await github.rest.issues.updateComment({owner, repo, comment_id: existing.id, body});
   else await github.rest.issues.createComment({owner, repo, issue_number: number, body});
@@ -26,13 +30,31 @@ async function issueFor({github, owner, repo, title}) {
   return open.find(issue => issue.title === title);
 }
 
+/** Checks every open pull request that touches submissions/inbox and has no result for its latest commit. */
 module.exports = async ({github, context, core}) => {
   const {owner, repo} = context.repo;
-  const pr = context.payload.pull_request;
+  const pulls = await github.paginate(github.rest.pulls.list, {owner, repo, state: 'open', per_page: 100});
+  const failed = [];
+  for (const pr of pulls) {
+    try {
+      const done = await resultComment({github, owner, repo, number: pr.number});
+      if (done?.body.startsWith(`<!-- chao-validation sha:${pr.head.sha} `)) continue;
+      const files = await github.paginate(github.rest.pulls.listFiles, {owner, repo, pull_number: pr.number, per_page: 100});
+      if (!files.some(file => file.filename.startsWith('submissions/inbox/'))) continue;
+      if (!await validate({github, owner, repo, core, pr, files})) failed.push(`#${pr.number}`);
+    } catch (error) {
+      // One broken pull request must not keep the others waiting.
+      failed.push(`#${pr.number}`);
+      core.error(`#${pr.number}: ${error.message}`);
+    }
+  }
+  if (failed.length) core.setFailed(`Validation failed: ${failed.join(', ')}`);
+};
+
+async function validate({github, owner, repo, core, pr, files}) {
   const title = `[报错] 卡牌提交 #${pr.number} 校验失败`;
   const errors = [], notes = [];
 
-  const files = await github.paginate(github.rest.pulls.listFiles, {owner, repo, pull_number: pr.number, per_page: 100});
   const directory = mkdtempSync(join(os.tmpdir(), 'submission-'));
   const cards = [];
   if (files.length > MAX_FILES) errors.push(`一次最多提交 ${MAX_FILES} 个文件。`);
@@ -42,7 +64,8 @@ module.exports = async ({github, context, core}) => {
       continue;
     }
     // Blobs serve files above the 1 MiB contents-API cutoff; the size is checked before writing.
-    const {data} = await github.rest.git.getBlob({owner: pr.head.repo.owner.login, repo: pr.head.repo.name, file_sha: file.sha});
+    // Read through this repository's pull request network: the fork may have been deleted since.
+    const {data} = await github.rest.git.getBlob({owner: pr.head.repo?.owner.login ?? owner, repo: pr.head.repo?.name ?? repo, file_sha: file.sha});
     if (data.size > MAX_BYTES) {
       errors.push(`文件过大：${file.filename}`);
       continue;
@@ -75,8 +98,8 @@ module.exports = async ({github, context, core}) => {
       await github.rest.issues.update({owner, repo, issue_number: existing.number, state: 'closed'});
     }
     await publishResult({github, owner, repo, number: pr.number, sha: pr.head.sha, status: 'ok', text: ['校验通过，等待维护者审核。', ...notes].join('\n\n')});
-    core.info('Submission is valid.');
-    return;
+    core.info(`#${pr.number} is valid.`);
+    return true;
   }
 
   const body = `PR #${pr.number} 的卡牌没有通过校验（提交 ${pr.head.sha.slice(0, 7)}）。\n\n${fence(errors.join('\n'))}`;
@@ -88,5 +111,6 @@ module.exports = async ({github, context, core}) => {
     issueNumber = created.data.number;
   }
   await publishResult({github, owner, repo, number: pr.number, sha: pr.head.sha, status: 'failed', text: `校验未通过，详情见 #${issueNumber}。修改后重新提交会自动复查。\n\n${fence(errors.join('\n'))}`});
-  core.setFailed(`Validation failed, see issue #${issueNumber}.`);
-};
+  core.info(`#${pr.number} is invalid, see issue #${issueNumber}.`);
+  return false;
+}
