@@ -274,5 +274,81 @@
       "kind": "builtin",
       "builtin_id": "core.poisonous.v1"
     }
+  },
+  {
+    "schema_version": "1.0.0",
+    "ruleset_version": "frontline-1",
+    "id": "core.overflow",
+    "version": 1,
+    "name": "贯通",
+    "aliases": [
+      "overflow"
+    ],
+    "description": "单位主动攻击或指令对敌方单位造成伤害时，超出其剩余防御力的部分转移到敌方总部。反击、交战效果和单位能力的伤害不触发；目标免疫、未受伤害或免于死亡时没有溢出。多个贯通不叠加。",
+    "parameters": {},
+    "implementation": {
+      "kind": "builtin",
+      "builtin_id": "core.overflow.v1"
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "ruleset_version": "frontline-1",
+    "id": "core.pierce",
+    "version": 1,
+    "name": "穿刺",
+    "aliases": [
+      "pierce"
+    ],
+    "description": "主动攻击敌方单位时，先使其本回合失去守护、烟幕和全部重甲，再结算攻击。不影响能否选为攻击目标，也不移除伏击、免疫、庇护、复生。",
+    "parameters": {},
+    "implementation": {
+      "kind": "builtin",
+      "builtin_id": "core.pierce.v1"
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "ruleset_version": "frontline-1",
+    "id": "core.spell_power",
+    "version": 1,
+    "name": "法力强化",
+    "aliases": [
+      "spell power"
+    ],
+    "description": "法力强化 N：在场时，己方每张伤害指令造成的总伤害 +N，多个来源相加。多目标或多段伤害的额外伤害逐点随机分配，不影响攻击、反制和单位能力。",
+    "parameters": {
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "implementation": {
+      "kind": "builtin",
+      "builtin_id": "core.spell_power.v1"
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "ruleset_version": "frontline-1",
+    "id": "core.resurrect",
+    "version": 1,
+    "name": "复活",
+    "aliases": [
+      "resurrect"
+    ],
+    "description": "复活 N：被消灭或受到致命伤害时，消耗 1 次复活，恢复到卡面初始状态并留在原位置；次数用尽后正常被消灭。不视为重新入场，被抑制时失效。",
+    "parameters": {
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "implementation": {
+      "kind": "builtin",
+      "builtin_id": "core.resurrect.v1"
+    }
   }
 ]

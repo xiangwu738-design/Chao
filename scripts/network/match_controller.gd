@@ -5,7 +5,7 @@ extends Node
 
 const Runtime = preload("res://scripts/core/card_runtime.gd")
 const Battle = preload("res://scripts/core/battle_engine.gd")
-const PROTOCOL := "frontline-lan-50"
+const PROTOCOL := "frontline-lan-51"
 const MAX_PACKET_BYTES := 1048576
 const GRACE_SECONDS := 30.0
 ## LAN spectators follow one side and see what that player sees; they never hold a seat or act.

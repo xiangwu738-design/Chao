@@ -1,0 +1,1 @@
+{"schema_version":"1.0.0","ruleset_version":"frontline-1","id":"standard.combo","version":1,"name":"连击","aliases":[],"description":"连击：本回合此前己方成功打出过同类型的牌（单位或指令）时，触发本卡配置的效果。不计本牌自身；被反制取消的指令和伏置的反制不算。需要游戏 0.20.5 或更新版本。","parameters":{},"implementation":{"kind":"configurable"}}

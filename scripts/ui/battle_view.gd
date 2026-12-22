@@ -744,12 +744,13 @@ func _units(row: String, owner: int, y: float) -> void:
 		face.current_custom_stacks.erase("heavy_armor")
 		if rules._has_keyword(unit,"core.guard"): face.field_effects.append({"id":"guard","mark":"◇","label":"守护" if rules.guard_active(unit) else "守护（烟幕期间失效）"})
 		if rules._has_keyword(unit,"core.blitz"): face.field_effects.append({"id":"blitz","mark":"ϟ","label":"闪击"})
-		for flag in [["ambush","伏", "伏击"],["fury","Ⅱ","奋战"],["smokescreen","烟","烟幕"],["shock","冲","冲击"],["mobilize","↑","动员"],["alpine","山","山地"],["salvage","缴","缴获"],["immune","免","免疫"]]:
+		for flag in [["ambush","伏", "伏击"],["fury","Ⅱ","奋战"],["smokescreen","烟","烟幕"],["shock","冲","冲击"],["mobilize","↑","动员"],["alpine","山","山地"],["salvage","缴","缴获"],["immune","免","免疫"],["overflow","贯","贯通"],["pierce","刺","穿刺"]]:
 			if rules._has_keyword(unit,"core."+flag[0]):
 				var label: String = flag[2]
 				if flag[0]=="smokescreen" and not rules.smokescreen_active(unit): label += "（前线不生效）"
 				if flag[0]=="ambush" and int(unit.get("ambush_used_turn",-1))==int(state.turn): label += "（本回合已使用）"
 				face.field_effects.append({"id":flag[0],"mark":flag[1],"label":label})
+		if rules._has_keyword(unit,"core.spell_power"): face.field_effects.append({"id":"spell_power","mark":"法","label":"法力强化 %d" % rules.keyword_param(unit,"core.spell_power","n",1)})
 		if rules.revive_value(unit) > 0: face.field_effects.append({"id":"revive","mark":"生","label":"复生 %d" % rules.revive_value(unit)})
 		if rules._pinned(unit): face.field_effects.append({"id":"pin","mark":"压","label":"已压制，不能主动攻击或移动，仍可反击"})
 		if unit.get("suppressed",false): face.field_effects.append({"id":"suppress","mark":"抑","label":"已抑制，原生词条和能力失效"})

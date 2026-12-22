@@ -338,13 +338,75 @@ for(const x of [1,3,10,11]){
   add(`0202/counter/${event}/mixed`,counter([event==='enemy_unit_deployed'?'unit_died':'enemy_unit_deployed',event],{side:'enemy'},[draw1]));
  }
 }
+{ // 0.20.5
+ const reg=n=>JSON.parse(readFileSync(new URL('registered/'+n+'.json',docsURL),'utf8'));
+ const builtins=JSON.parse(readFileSync(new URL('builtin_keywords.json',docsURL),'utf8'));
+ const all=[...keywords,...builtins.filter(b=>!keywords.some(k=>k.id===b.id&&k.version===b.version)),...['standard_free_scatter','standard_combo','standard_opener'].map(reg)];
+ const orderOf=(effects,extra={})=>({...base('order'),play_target:null,abilities:[{trigger:'on_play',effects}],...extra});
+ const unitOf=(trigger,effects,extra={})=>({...base('unit'),abilities:[{trigger,effects,...extra}]});
+ const hit=(target,amount=1)=>({op:'damage',target,amount}),draw={op:'draw',player:'owner',amount:1};
+ const kwRef=(id,params={},abilities)=>({id,version:1,params,...(abilities?{abilities}:{})});
+ for(const id of ['core.overflow','core.pierce','core.spell_power','core.resurrect'])for(const kind of ['unit','order','counter','field'])for(const params of [{},{n:0},{n:1},{n:10},{n:11}])
+  add('0205/kw/'+id+'/'+kind+'/'+JSON.stringify(params),{...(kind==='unit'?unitOf('on_play',[draw]):orderOf([draw],{kind,...(kind==='counter'?{counter_trigger:'enemy_order_played',appearance:{emblem:'counter'},abilities:[{trigger:'on_reveal',effects:[draw]}]}:kind==='field'?{appearance:{emblem:'field'},abilities:[{trigger:'own_turn_start',effects:[draw]}]}:{})})),keywords:[kwRef(id,params)]},all);
+ for(const id of ['core.overflow','core.pierce','core.spell_power','core.resurrect','core.guard'])for(const duration of ['battle','end_of_turn','match',undefined])for(const op of ['grant_keyword','remove_keyword'])for(const version of [1,2,undefined]){
+  const e={op,target:'all_friendly_units',keyword_id:id};if(duration)e.duration=duration;if(version)e.keyword_version=version;
+  add('0205/'+op+'/'+id+'/'+duration+'/'+version,orderOf([e]),all);
+ }
+ for(const n of [0,1,20,21])add('0205/free_scatter/'+n,orderOf([],{abilities:[],keywords:[kwRef('standard.free_scatter',{n})]}),all);
+ for(const target of ['random_enemy_target','random_enemy_unit','all_enemy_units','enemy_hq','chosen'])for(const amount of [0,1,30,31,{stat:'friendly_unit_count'}])add('0205/scatter/'+target+'/'+JSON.stringify(amount),orderOf([{op:'scatter_damage',target,amount}]));
+ add('0205/scatter/if_killed',orderOf([{op:'scatter_damage',target:'random_enemy_unit',amount:3},{op:'if_killed',effects:[draw]}]));
+ for(const [name,effects] of Object.entries({hit:[hit('all_enemy_units')],scatter:[{op:'scatter_damage',target:'random_enemy_unit',amount:2}],mixed:[hit('all_enemy_units'),draw],draw:[draw],nested:[{op:'repeat_while_killed',effects:[hit('all_enemy_units')]}],killed:[hit('all_enemy_units'),{op:'if_killed',effects:[draw]}],empty:[],many:Array(5).fill(hit('all_enemy_units')),chosen:[hit('chosen')]}))for(const max of [undefined,0,1,16,17])
+  add('0205/repeat/'+name+'/'+max,orderOf([{op:'repeat_while_killed',effects,...(max===undefined?{}:{max_times:max})}],name==='chosen'?{play_target:{side:'enemy',row:'any'}}:{}));
+ for(const trigger of ['on_play','own_turn_start','while_active','own_unit_died'])add('0205/repeat/trigger/'+trigger,unitOf(trigger,[{op:'repeat_while_killed',effects:[hit('all_enemy_units')]}]));
+ for(const trigger of ['own_token_unit_deployed','enemy_token_unit_deployed','own_token_unit_summoned','enemy_token_unit_summoned','own_hq_damaged','enemy_hq_damaged'])for(const kind of ['unit','field','order','counter'])for(const [name,effect] of Object.entries({draw,trigger:hit('trigger_unit'),amount:hit('enemy_hq',{stat:'event_damage'})})){
+  const spec=kind==='unit'?unitOf(trigger,[effect]):{...orderOf([effect]),kind,...(kind==='counter'?{counter_trigger:'enemy_order_played'}:{}),appearance:{emblem:kind},abilities:[{trigger,effects:[effect]}]};
+  add('0205/trigger/'+trigger+'/'+kind+'/'+name,spec);
+ }
+ const triggers=['next_own_turn_start','next_opponent_turn_start','next_own_unit_entered','next_own_unit_attacked_hq','next_own_hq_damaged','next_enemy_hq_damaged','next_own_order_played'];
+ for(const trigger of triggers)for(const repeat of [undefined,'once','each_turn','each_event'])for(const during of [undefined,'own_turn','opponent_turn','invalid'])for(const [name,effect] of Object.entries({draw,unit:{op:'modify_stats',target:'trigger_unit',attack_delta:1,health_delta:0,duration:'battle'},amount:hit('enemy_hq',{stat:'event_damage'})})){
+  const e={op:'schedule',trigger,effects:[effect]};if(repeat)e.repeat=repeat;if(during)e.during=during;
+  add('0205/schedule/'+trigger+'/'+repeat+'/'+during+'/'+name,orderOf([e]));
+ }
+ for(const parity of ['odd','even','other'])for(const [name,effect] of Object.entries({hand:{op:'modify_hand_cost',selection:'all',cost_delta:-1,duration:'hand',filter:{cost_parity:parity}},discard:{op:'discard',player:'owner',amount:1,filter:{cost_parity:parity}},draw:{...draw,filter:{cost_parity:parity}}}))add('0205/parity/'+name+'/'+parity,orderOf([effect]));
+ for(const parity of ['odd','even'])add('0205/parity/aura/'+parity,unitOf('while_active',[{op:'modify_play_cost',player:'owner',cost_delta:-1,filter:{cost_parity:parity}}]));
+ const compare=(left,right=1)=>({premise:{test:'compare',left,cmp:'gte',right}});
+ for(const side of ['friendly','enemy']){
+  for(const [name,extra] of Object.entries({none:{},parity:{filter:{cost_parity:'odd'}},kind:{filter:{kind:'order'}},sin:{filter:{sin:'wrath'}},unit:{unit_filter:{keyword_id:'core.guard'}},empty:{filter:{}}})){
+   add('0205/history/cards/'+side+'/'+name,orderOf([draw],{abilities:[{trigger:'on_play',effects:[draw],...compare({stat:side+'_cards_played_this_game',...extra})}]}));
+   add('0205/history/amount/'+side+'/'+name,orderOf([hit('enemy_hq',{stat:side+'_cards_played_this_game',...extra})]));
+  }
+  for(const [name,extra] of Object.entries({none:{},guard:{unit_filter:{keyword_id:'core.guard'}},token:{unit_filter:{generated_by:'token'}},named:{unit_filter:{card_name:'甲'}},cost:{unit_filter:{cost:{cmp:'gte',value:3}}},side:{unit_filter:{adjacent_to:'self'}},guarded:{unit_filter:{guarded_by:{cmp:'gte',value:1}}},wrong:{filter:{kind:'unit'}},empty:{unit_filter:{}}})){
+   add('0205/history/units/'+side+'/'+name,orderOf([draw],{abilities:[{trigger:'on_play',effects:[draw],...compare({stat:side+'_units_entered_this_game',...extra})}]}));
+   add('0205/history/units-amount/'+side+'/'+name,orderOf([{op:'modify_stats',target:'all_friendly_units',attack_delta:{stat:side+'_units_entered_this_game',...extra},health_delta:0,duration:'battle'}]));
+  }
+ }
+ for(const filter of [{generated_by:'token'},{generated_by:'other'},{guarded_by:{cmp:'gte',value:1}},{guarded_by:{cmp:'eq',value:2}},{guarded_by:{cmp:'gte',value:3}},{guarded_by:{value:1}}]){
+  const key=JSON.stringify(filter);
+  add('0205/filter/order/'+key,orderOf([{op:'heal',target:'all_friendly_units',amount:1,unit_filter:filter}]));
+  add('0205/filter/aura/'+key,unitOf('while_active',[{op:'modify_stats',target:'all_friendly_units',attack_delta:1,health_delta:0,unit_filter:filter}]));
+  add('0205/filter/premise/'+key,unitOf('on_play',[draw],{premise:{test:'unit_matches',target:'self',filter}}));
+  add('0205/filter/target/'+key,orderOf([hit('chosen')],{play_target:{side:'enemy',row:'any',unit_filter:filter}}));
+ }
+ for(const test of ['combo','first_card'])for(const kind of ['unit','order','field','counter'])for(const trigger of ['on_play','own_turn_start','on_death','on_reveal'])for(const wrap of [false,true]){
+  const premise=wrap?{test:'not',item:{test}}:{test};
+  add('0205/'+test+'/'+kind+'/'+trigger+'/'+wrap,{...(kind==='unit'?base('unit'):{...orderOf([draw]),kind,...(kind==='counter'?{counter_trigger:'enemy_order_played'}:{}),appearance:{emblem:kind}}),abilities:[{trigger,premise,effects:[draw]}]});
+ }
+ for(const id of ['standard.combo','standard.opener'])for(const kind of ['unit','order'])for(const test of ['combo','first_card',null])for(const wrap of [false,true]){
+  const premise=!test?null:wrap?{test:'all',items:[{test},{test:'turn_owner',side:'owner'}]}:{test};
+  add('0205/'+id+'/'+kind+'/'+test+'/'+wrap,{...base(kind),play_target:null,abilities:[],keywords:[kwRef(id,{},[{trigger:'on_play',...(premise?{premise}:{}),effects:[draw]}])]},all);
+ }
+}
+// PARITY_SHARD=2/4 runs the second of four parts, so several can run side by side.
+const [shard,shards]=(process.env.PARITY_SHARD||'1/1').split('/').map(Number);
+// PARITY_FILTER=0205/ keeps the cases whose name starts with it.
+const picked=corpus.filter(c=>c.name.startsWith(process.env.PARITY_FILTER||"")).filter((_,i)=>i%shards===shard-1);
 const dir = await mkdtemp(join(tmpdir(), 'frontline-mechanics-parity-'));
 try {
-  const path = join(dir,'corpus.json'); await writeFile(path,JSON.stringify(corpus));
+  const path = join(dir,'corpus.json'); await writeFile(path,JSON.stringify(picked));
   const child = spawn(process.env.GODOT_BIN,['--headless','--path',root,'--script','tests/test_engine.gd'],{windowsHide:true,env:{...process.env,FRONTLINE_PARITY_INPUT:path},stdio:['ignore','pipe','pipe']});
   let output = ''; child.stdout.on('data',data => output += data); child.stderr.on('data',data => output += data);
   const timer = setTimeout(() => child.kill(),Number(process.env.PARITY_TIMEOUT_MS || 60000)); timer.unref();
   const code = await new Promise((resolve,reject) => { child.on('error',reject); child.on('exit',resolve); }); clearTimeout(timer);
-  assert.equal(code,0,output); assert.match(output,new RegExp(`PARITY: ${corpus.length} checks, 0 failures`)); assert.doesNotMatch(output,/SCRIPT ERROR/);
+  assert.equal(code,0,output); assert.match(output,new RegExp(`PARITY: ${picked.length} checks, 0 failures`)); assert.doesNotMatch(output,/SCRIPT ERROR/);
   console.log(output.trim());
 } finally { await rm(dir,{recursive:true,force:true}); }
