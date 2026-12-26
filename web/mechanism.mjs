@@ -10,14 +10,14 @@ export function premiseSummary(p){
  if(p.test==='unit_matches')return label(p.target)+'符合：'+countText({...p.filter,side:'any'}).replace(/数$/,'');
  if(p.test==='deck_top')return (p.player==='owner'?'己方':'敌方')+'牌库顶费用为'+(p.parity==='even'?'偶数':'奇数');
  if(p.test==='previous_card')return (p.player==='owner'?'己方':'敌方')+'上一张打出的牌是'+({unit:'单位',order:'指令',field:'场地'})[p.kind];
- if(p.test==='destroyed_by')return '被'+p.unit_classes.map(label).join('、')+'消灭';
+ if(p.test==='destroyed_by')return [p.cause?'死因是'+({destroy:'被效果消灭',combat:'战斗',damage:'效果伤害'})[p.cause]:'',p.unit_classes?'被'+p.unit_classes.map(label).join('、')+'消灭':''].filter(Boolean).join('且');
  if(p.test==='turn_owner')return p.side==='owner'?'己方回合':'对方回合';
   if(['unit_keyword','unit_state'].includes(p.test)){
     const who={self:'自身',chosen:'所选单位',trigger_unit:'触发单位',attack_target:'攻击目标'}[p.target];
     if(p.test==='unit_state')return who+({has_attacked:'本次在场期间已主动攻击',is_veteran:'是老兵',in_front:'位于前线',in_support:'位于支援阵线'})[p.state];
     return who+{printed:'卡面原生具有',current:'当前具有',consumed:'本次在场期间已消耗过'}[p.state]+label(p.keyword_id);
   }
-  const names={friendly_cards_played_this_game:'本局己方打出的牌数',enemy_cards_played_this_game:'本局敌方打出的牌数',friendly_units_entered_this_game:'本局己方入场的单位数',enemy_units_entered_this_game:'本局敌方入场的单位数',event_damage:"本次受到的伤害",friendly_turn_number:"己方回合序号",enemy_turn_number:"敌方回合序号",source_destroyed_count:'本卡本次消灭的单位数',enemy_unit_count:'敌方单位数',friendly_unit_count:'友方单位数',other_friendly_unit_count:'其他友方单位数',enemy_front_count:'敌方前线单位数',friendly_front_count:'友方前线单位数',enemy_support_count:'敌方后援线单位数',friendly_support_count:'友方后援线单位数',enemy_hand_count:'敌方手牌数',friendly_hand_count:'己方手牌数',enemy_deck_count:'敌方牌组张数',friendly_deck_count:'己方牌组张数',enemy_hq_health:'敌方总部防御力',friendly_hq_health:'己方总部防御力',enemy_kredits:'敌方剩余资源',friendly_kredits:'己方剩余资源',source_attack:'自身当前攻击力',source_health:'自身当前防御力',source_base_health:'本卡初始防御力'};
+  const names={event_card_cost:'触发事件的牌的卡面费用',destroyed_card_cost:'本组消灭单位的卡面费用',friendly_cards_played_this_game:'本局己方打出的牌数',enemy_cards_played_this_game:'本局敌方打出的牌数',friendly_units_entered_this_game:'本局己方入场的单位数',enemy_units_entered_this_game:'本局敌方入场的单位数',event_damage:"本次受到的伤害",friendly_turn_number:"己方回合序号",enemy_turn_number:"敌方回合序号",source_destroyed_count:'本卡本次消灭的单位数',enemy_unit_count:'敌方单位数',friendly_unit_count:'友方单位数',other_friendly_unit_count:'其他友方单位数',enemy_front_count:'敌方前线单位数',friendly_front_count:'友方前线单位数',enemy_support_count:'敌方后援线单位数',friendly_support_count:'友方后援线单位数',enemy_hand_count:'敌方手牌数',friendly_hand_count:'己方手牌数',enemy_deck_count:'敌方牌组张数',friendly_deck_count:'己方牌组张数',enemy_hq_health:'敌方总部防御力',friendly_hq_health:'己方总部防御力',enemy_kredits:'敌方剩余资源',friendly_kredits:'己方剩余资源',source_attack:'自身当前攻击力',source_health:'自身当前防御力',source_base_health:'本卡初始防御力'};
   if(p.test==='combo'||p.test==='first_card')return p.test==='combo'?'本回合此前打出过同类型的牌':'本牌是本回合打出的第一张牌';
   if(p.test==='not')return `不满足（${premiseSummary(p.item)}）`;
   if(['all','any'].includes(p.test))return p.items.map(x=>`（${premiseSummary(x)}）`).join(p.test==='all'?'且':'或');

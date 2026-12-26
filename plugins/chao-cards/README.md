@@ -10,10 +10,10 @@
 
 1. 打开 DSH Desktop，在应用菜单选择 **Manage dsh Command… → Install**，注册 `dsh` 命令。
 2. 完全退出 DSH Desktop，然后打开一个**新的**终端，运行 `dsh --version` 确认命令可用。
-3. 下载 `dsh-plugin-chao-cards-0.16.0.tgz`，放到以后不会移动的位置，在文件所在目录运行：
+3. 下载 `dsh-plugin-chao-cards-0.17.0.tgz`，放到以后不会移动的位置，在文件所在目录运行：
 
    ```bash
-   dsh plugin --profile desktop add ./dsh-plugin-chao-cards-0.16.0.tgz
+   dsh plugin --profile desktop add ./dsh-plugin-chao-cards-0.17.0.tgz
    ```
 
 4. 重新打开 DSH Desktop。
@@ -56,7 +56,7 @@ gh auth login
 
 卡包保存在用户目录的 `巢战卡牌/packs` 文件夹，可用环境变量 `CHAO_CARDS_OUTPUT` 修改。
 
-实战试卡需要 Windows 版游戏 0.20.5 或更新版本，导入卡包也需要 0.20.5，第一次试卡时 AI 会询问 `Frontline-*.exe` 的路径。
+实战试卡需要 Windows 版游戏 0.20.6 或更新版本，导入卡包也需要 0.20.6，第一次试卡时 AI 会询问 `Frontline-*.exe` 的路径。
 
 ### 规则
 

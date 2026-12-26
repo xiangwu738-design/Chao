@@ -11,9 +11,9 @@ import {replacedSummary} from '../runtime/tools/library/accept.mjs';
 import {checkPack, checkSubmission, MAX_PACK_CARDS, MAX_PNG, PACK_FORMAT, packArtName, packFileName, packHash, SUBMISSION_FORMAT} from '../runtime/tools/library/submission.mjs';
 import {EFFECT_SLOTS, EFFECT_SLOT_NAMES, MAX_DURATION, MAX_PARTICLES, checkEffectBytes, effectFileName, effectId, effectText, recipeDuration, recipeParticles, validateRecipe} from '../runtime/server/src/vfx_recipe.js';
 
-export const PLUGIN_VERSION = '0.16.0';
+export const PLUGIN_VERSION = '0.17.0';
 const GAME_NAME = /^Frontline[^\\/]*\.exe$/i;
-const MIN_GAME_VERSION = '0.20.5';
+const MIN_GAME_VERSION = '0.20.6';
 const TRIAL_TIMEOUT_MS = 60000;
 const REPO = 'https://github.com/xiangwu738-design/Chao';
 const CATALOG_URLS = ['https://raw.githubusercontent.com/xiangwu738-design/Chao/main/data/catalog.json', 'https://cdn.jsdelivr.net/gh/xiangwu738-design/Chao@main/data/catalog.json'];

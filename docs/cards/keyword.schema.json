@@ -207,7 +207,13 @@
                       "own_token_unit_summoned",
                       "enemy_token_unit_summoned",
                       "own_hq_damaged",
-                      "enemy_hq_damaged"
+                      "enemy_hq_damaged",
+                      "own_card_drawn",
+                      "enemy_card_drawn",
+                      "any_card_drawn",
+                      "own_card_discarded",
+                      "enemy_card_discarded",
+                      "any_card_discarded"
                     ]
                   },
                   "effects": {
@@ -292,7 +298,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -1616,7 +1624,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -2472,14 +2482,52 @@
                                   "uniqueItems": true
                                 },
                                 "min_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "max_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "keyword_id": {
                                   "type": "string",
@@ -2491,6 +2539,9 @@
                                     "even",
                                     "odd"
                                   ]
+                                },
+                                "not_destroyed_name": {
+                                  "const": true
                                 }
                               },
                               "minProperties": 1
@@ -2576,7 +2627,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -3156,7 +3209,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -3999,6 +4054,21 @@
                                   },
                                   "required": [
                                     "param"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "stat": {
+                                      "enum": [
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "stat"
                                   ]
                                 }
                               ]
@@ -9261,14 +9331,52 @@
                                   ]
                                 },
                                 "min_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "max_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "event_faction": {
                                   "type": "boolean"
@@ -9345,6 +9453,9 @@
                                     "even",
                                     "odd"
                                   ]
+                                },
+                                "not_destroyed_name": {
+                                  "const": true
                                 }
                               },
                               "required": []
@@ -9456,6 +9567,11 @@
                               "type": "integer",
                               "minimum": -5,
                               "maximum": 5
+                            },
+                            "hand_cost": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 20
                             }
                           },
                           "required": [
@@ -10126,6 +10242,9 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64
+                            },
+                            "target": {
+                              "const": "trigger_card"
                             }
                           },
                           "required": [
@@ -11971,7 +12090,9 @@
                                                         "enemy_kredit_slots",
                                                         "destroyed_attack_total",
                                                         "destroyed_health_total",
-                                                        "healed_units"
+                                                        "healed_units",
+                                                        "event_card_cost",
+                                                        "destroyed_card_cost"
                                                       ]
                                                     }
                                                   },
@@ -12527,14 +12648,52 @@
                                                   "uniqueItems": true
                                                 },
                                                 "min_cost": {
-                                                  "type": "integer",
-                                                  "minimum": 0,
-                                                  "maximum": 20
+                                                  "oneOf": [
+                                                    {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 20
+                                                    },
+                                                    {
+                                                      "type": "object",
+                                                      "additionalProperties": false,
+                                                      "properties": {
+                                                        "stat": {
+                                                          "enum": [
+                                                            "event_card_cost",
+                                                            "destroyed_card_cost"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "stat"
+                                                      ]
+                                                    }
+                                                  ]
                                                 },
                                                 "max_cost": {
-                                                  "type": "integer",
-                                                  "minimum": 0,
-                                                  "maximum": 20
+                                                  "oneOf": [
+                                                    {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 20
+                                                    },
+                                                    {
+                                                      "type": "object",
+                                                      "additionalProperties": false,
+                                                      "properties": {
+                                                        "stat": {
+                                                          "enum": [
+                                                            "event_card_cost",
+                                                            "destroyed_card_cost"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "stat"
+                                                      ]
+                                                    }
+                                                  ]
                                                 },
                                                 "keyword_id": {
                                                   "type": "string",
@@ -12546,6 +12705,9 @@
                                                     "even",
                                                     "odd"
                                                   ]
+                                                },
+                                                "not_destroyed_name": {
+                                                  "const": true
                                                 }
                                               },
                                               "minProperties": 1
@@ -13438,9 +13600,28 @@
                                               "const": "gain_kredits"
                                             },
                                             "amount": {
-                                              "type": "integer",
-                                              "minimum": 1,
-                                              "maximum": 3
+                                              "oneOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 1,
+                                                  "maximum": 3
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "additionalProperties": false,
+                                                  "properties": {
+                                                    "stat": {
+                                                      "enum": [
+                                                        "event_card_cost",
+                                                        "destroyed_card_cost"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "stat"
+                                                  ]
+                                                }
+                                              ]
                                             },
                                             "allow_overflow": {
                                               "type": "boolean"
@@ -14704,7 +14885,9 @@
                                                         "enemy_kredit_slots",
                                                         "destroyed_attack_total",
                                                         "destroyed_health_total",
-                                                        "healed_units"
+                                                        "healed_units",
+                                                        "event_card_cost",
+                                                        "destroyed_card_cost"
                                                       ]
                                                     }
                                                   },
@@ -18154,11 +18337,13 @@
                               "items": {
                                 "$ref": "#/definitions/branch_effect"
                               }
+                            },
+                            "filter": {
+                              "$ref": "#/definitions/card_filter"
                             }
                           },
                           "required": [
                             "op",
-                            "parity",
                             "match",
                             "effects"
                           ]
@@ -20366,7 +20551,9 @@
                                                       "enemy_kredit_slots",
                                                       "destroyed_attack_total",
                                                       "destroyed_health_total",
-                                                      "healed_units"
+                                                      "healed_units",
+                                                      "event_card_cost",
+                                                      "destroyed_card_cost"
                                                     ]
                                                   }
                                                 },
@@ -20922,14 +21109,52 @@
                                                 "uniqueItems": true
                                               },
                                               "min_cost": {
-                                                "type": "integer",
-                                                "minimum": 0,
-                                                "maximum": 20
+                                                "oneOf": [
+                                                  {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 20
+                                                  },
+                                                  {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                      "stat": {
+                                                        "enum": [
+                                                          "event_card_cost",
+                                                          "destroyed_card_cost"
+                                                        ]
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "stat"
+                                                    ]
+                                                  }
+                                                ]
                                               },
                                               "max_cost": {
-                                                "type": "integer",
-                                                "minimum": 0,
-                                                "maximum": 20
+                                                "oneOf": [
+                                                  {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 20
+                                                  },
+                                                  {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                      "stat": {
+                                                        "enum": [
+                                                          "event_card_cost",
+                                                          "destroyed_card_cost"
+                                                        ]
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "stat"
+                                                    ]
+                                                  }
+                                                ]
                                               },
                                               "keyword_id": {
                                                 "type": "string",
@@ -20941,6 +21166,9 @@
                                                   "even",
                                                   "odd"
                                                 ]
+                                              },
+                                              "not_destroyed_name": {
+                                                "const": true
                                               }
                                             },
                                             "minProperties": 1
@@ -21630,9 +21858,28 @@
                                             "const": "gain_kredits"
                                           },
                                           "amount": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "maximum": 3
+                                            "oneOf": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 3
+                                              },
+                                              {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "stat": {
+                                                    "enum": [
+                                                      "event_card_cost",
+                                                      "destroyed_card_cost"
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "stat"
+                                                ]
+                                              }
+                                            ]
                                           },
                                           "allow_overflow": {
                                             "type": "boolean"
@@ -22644,7 +22891,9 @@
                                                       "enemy_kredit_slots",
                                                       "destroyed_attack_total",
                                                       "destroyed_health_total",
-                                                      "healed_units"
+                                                      "healed_units",
+                                                      "event_card_cost",
+                                                      "destroyed_card_cost"
                                                     ]
                                                   }
                                                 },
@@ -26851,7 +27100,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -27417,7 +27668,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -28125,12 +28378,19 @@
               "minItems": 1,
               "maxItems": 5,
               "uniqueItems": true
+            },
+            "cause": {
+              "enum": [
+                "destroy",
+                "combat",
+                "damage"
+              ]
             }
           },
           "required": [
-            "test",
-            "unit_classes"
-          ]
+            "test"
+          ],
+          "minProperties": 2
         },
         {
           "type": "object",
@@ -28746,7 +29006,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -30070,7 +30332,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -30926,14 +31190,52 @@
                   "uniqueItems": true
                 },
                 "min_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "max_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "keyword_id": {
                   "type": "string",
@@ -30945,6 +31247,9 @@
                     "even",
                     "odd"
                   ]
+                },
+                "not_destroyed_name": {
+                  "const": true
                 }
               },
               "minProperties": 1
@@ -31030,7 +31335,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -31610,7 +31917,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -32453,6 +32762,21 @@
                   },
                   "required": [
                     "param"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "stat": {
+                      "enum": [
+                        "event_card_cost",
+                        "destroyed_card_cost"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "stat"
                   ]
                 }
               ]
@@ -37715,14 +38039,52 @@
                   ]
                 },
                 "min_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "max_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "event_faction": {
                   "type": "boolean"
@@ -37799,6 +38161,9 @@
                     "even",
                     "odd"
                   ]
+                },
+                "not_destroyed_name": {
+                  "const": true
                 }
               },
               "required": []
@@ -37910,6 +38275,11 @@
               "type": "integer",
               "minimum": -5,
               "maximum": 5
+            },
+            "hand_cost": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
             }
           },
           "required": [
@@ -38580,6 +38950,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64
+            },
+            "target": {
+              "const": "trigger_card"
             }
           },
           "required": [
@@ -40425,7 +40798,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -40981,14 +41356,52 @@
                                   "uniqueItems": true
                                 },
                                 "min_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "max_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "keyword_id": {
                                   "type": "string",
@@ -41000,6 +41413,9 @@
                                     "even",
                                     "odd"
                                   ]
+                                },
+                                "not_destroyed_name": {
+                                  "const": true
                                 }
                               },
                               "minProperties": 1
@@ -41892,9 +42308,28 @@
                               "const": "gain_kredits"
                             },
                             "amount": {
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 3
+                              "oneOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 3
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "stat": {
+                                      "enum": [
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "stat"
+                                  ]
+                                }
+                              ]
                             },
                             "allow_overflow": {
                               "type": "boolean"
@@ -43158,7 +43593,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -48493,7 +48930,9 @@
                                       "enemy_kredit_slots",
                                       "destroyed_attack_total",
                                       "destroyed_health_total",
-                                      "healed_units"
+                                      "healed_units",
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
                                     ]
                                   }
                                 },
@@ -49049,14 +49488,52 @@
                                 "uniqueItems": true
                               },
                               "min_cost": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 20
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 20
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "stat": {
+                                        "enum": [
+                                          "event_card_cost",
+                                          "destroyed_card_cost"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "stat"
+                                    ]
+                                  }
+                                ]
                               },
                               "max_cost": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 20
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 20
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "stat": {
+                                        "enum": [
+                                          "event_card_cost",
+                                          "destroyed_card_cost"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "stat"
+                                    ]
+                                  }
+                                ]
                               },
                               "keyword_id": {
                                 "type": "string",
@@ -49068,6 +49545,9 @@
                                   "even",
                                   "odd"
                                 ]
+                              },
+                              "not_destroyed_name": {
+                                "const": true
                               }
                             },
                             "minProperties": 1
@@ -49757,9 +50237,28 @@
                             "const": "gain_kredits"
                           },
                           "amount": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 3
+                            "oneOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "stat": {
+                                    "enum": [
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "stat"
+                                ]
+                              }
+                            ]
                           },
                           "allow_overflow": {
                             "type": "boolean"
@@ -50771,7 +51270,9 @@
                                       "enemy_kredit_slots",
                                       "destroyed_attack_total",
                                       "destroyed_health_total",
-                                      "healed_units"
+                                      "healed_units",
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
                                     ]
                                   }
                                 },
@@ -54002,7 +54503,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -55326,7 +55829,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -56182,14 +56687,52 @@
                   "uniqueItems": true
                 },
                 "min_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "max_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "keyword_id": {
                   "type": "string",
@@ -56201,6 +56744,9 @@
                     "even",
                     "odd"
                   ]
+                },
+                "not_destroyed_name": {
+                  "const": true
                 }
               },
               "minProperties": 1
@@ -56286,7 +56832,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -56866,7 +57414,9 @@
                         "enemy_kredit_slots",
                         "destroyed_attack_total",
                         "destroyed_health_total",
-                        "healed_units"
+                        "healed_units",
+                        "event_card_cost",
+                        "destroyed_card_cost"
                       ]
                     }
                   },
@@ -57709,6 +58259,21 @@
                   },
                   "required": [
                     "param"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "stat": {
+                      "enum": [
+                        "event_card_cost",
+                        "destroyed_card_cost"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "stat"
                   ]
                 }
               ]
@@ -62971,14 +63536,52 @@
                   ]
                 },
                 "min_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "max_cost": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 20
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "stat": {
+                          "enum": [
+                            "event_card_cost",
+                            "destroyed_card_cost"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stat"
+                      ]
+                    }
+                  ]
                 },
                 "event_faction": {
                   "type": "boolean"
@@ -63055,6 +63658,9 @@
                     "even",
                     "odd"
                   ]
+                },
+                "not_destroyed_name": {
+                  "const": true
                 }
               },
               "required": []
@@ -63166,6 +63772,11 @@
               "type": "integer",
               "minimum": -5,
               "maximum": 5
+            },
+            "hand_cost": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
             }
           },
           "required": [
@@ -63836,6 +64447,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64
+            },
+            "target": {
+              "const": "trigger_card"
             }
           },
           "required": [
@@ -65681,7 +66295,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -66237,14 +66853,52 @@
                                   "uniqueItems": true
                                 },
                                 "min_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "max_cost": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 20
+                                  "oneOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "stat": {
+                                          "enum": [
+                                            "event_card_cost",
+                                            "destroyed_card_cost"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "stat"
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "keyword_id": {
                                   "type": "string",
@@ -66256,6 +66910,9 @@
                                     "even",
                                     "odd"
                                   ]
+                                },
+                                "not_destroyed_name": {
+                                  "const": true
                                 }
                               },
                               "minProperties": 1
@@ -67148,9 +67805,28 @@
                               "const": "gain_kredits"
                             },
                             "amount": {
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 3
+                              "oneOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 3
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "stat": {
+                                      "enum": [
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "stat"
+                                  ]
+                                }
+                              ]
                             },
                             "allow_overflow": {
                               "type": "boolean"
@@ -68414,7 +69090,9 @@
                                         "enemy_kredit_slots",
                                         "destroyed_attack_total",
                                         "destroyed_health_total",
-                                        "healed_units"
+                                        "healed_units",
+                                        "event_card_cost",
+                                        "destroyed_card_cost"
                                       ]
                                     }
                                   },
@@ -73654,7 +74332,9 @@
                                       "enemy_kredit_slots",
                                       "destroyed_attack_total",
                                       "destroyed_health_total",
-                                      "healed_units"
+                                      "healed_units",
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
                                     ]
                                   }
                                 },
@@ -74210,14 +74890,52 @@
                                 "uniqueItems": true
                               },
                               "min_cost": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 20
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 20
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "stat": {
+                                        "enum": [
+                                          "event_card_cost",
+                                          "destroyed_card_cost"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "stat"
+                                    ]
+                                  }
+                                ]
                               },
                               "max_cost": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 20
+                                "oneOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 20
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "stat": {
+                                        "enum": [
+                                          "event_card_cost",
+                                          "destroyed_card_cost"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "stat"
+                                    ]
+                                  }
+                                ]
                               },
                               "keyword_id": {
                                 "type": "string",
@@ -74229,6 +74947,9 @@
                                   "even",
                                   "odd"
                                 ]
+                              },
+                              "not_destroyed_name": {
+                                "const": true
                               }
                             },
                             "minProperties": 1
@@ -74918,9 +75639,28 @@
                             "const": "gain_kredits"
                           },
                           "amount": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 3
+                            "oneOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "stat": {
+                                    "enum": [
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "stat"
+                                ]
+                              }
+                            ]
                           },
                           "allow_overflow": {
                             "type": "boolean"
@@ -75932,7 +76672,9 @@
                                       "enemy_kredit_slots",
                                       "destroyed_attack_total",
                                       "destroyed_health_total",
-                                      "healed_units"
+                                      "healed_units",
+                                      "event_card_cost",
+                                      "destroyed_card_cost"
                                     ]
                                   }
                                 },
